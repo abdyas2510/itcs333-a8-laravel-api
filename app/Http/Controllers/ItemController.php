@@ -5,71 +5,66 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use Illuminate\Http\Request;
 
+// ITCS333 A8: items api (list, add, get one, update, delete)
 class ItemController extends Controller
 {
-    // GET /api/items
     public function index()
     {
-        return response()->json(['data' => Item::all()], 200);
+        return response()->json(['data' => Item::all()]);
     }
 
-    // POST /api/items
     public function store(Request $request)
     {
+        // laravel sends the 422 by itself if this fails
         $data = $request->validate([
-            'name' => 'required|string',
+            'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
+            'stock' => 'integer|min:0',
         ]);
+        $data['stock'] = $data['stock'] ?? 0;
 
         $item = Item::create($data);
 
-        return response()->json(['data' => $item], 201);
+        return response()->json($item, 201);
     }
 
-    // GET /api/items/{id}
     public function show(string $id)
     {
         $item = Item::find($id);
-
-        if (! $item) {
-            return response()->json(['message' => 'Item not found'], 404);
+        if (!$item) {
+            return response()->json(['error' => 'not found'], 404);
         }
 
-        return response()->json(['data' => $item], 200);
+        return response()->json($item);
     }
 
-    // PUT /api/items/{id}
     public function update(Request $request, string $id)
     {
         $item = Item::find($id);
-
-        if (! $item) {
-            return response()->json(['message' => 'Item not found'], 404);
+        if (!$item) {
+            return response()->json(['error' => 'not found'], 404);
         }
 
+        // no stock in the request = keep the old one
         $data = $request->validate([
-            'name' => 'required|string',
+            'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
+            'stock' => 'integer|min:0',
         ]);
-
         $item->update($data);
 
-        return response()->json(['data' => $item], 200);
+        return response()->json($item);
     }
 
-    // DELETE /api/items/{id}
     public function destroy(string $id)
     {
         $item = Item::find($id);
-
-        if (! $item) {
-            return response()->json(['message' => 'Item not found'], 404);
+        if (!$item) {
+            return response()->json(['error' => 'not found'], 404);
         }
 
         $item->delete();
 
-        return response()->json(['message' => 'Item deleted'], 200);
+        return response()->json(['deleted' => true]);
     }
 }
